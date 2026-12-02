@@ -7,11 +7,14 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.dispatch_feature import router as feature_router
 from app.intake import router as intake_router
 from app.config import settings
 from app.routers import ROUTERS
+from app.routers.batch_split import router as batch_split_router
+from app.services.batch_split import BatchSplitError
 from app.store import store
 
 app = FastAPI(title="物流承运商招标调度服务", version="1.0.0")
@@ -23,6 +26,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(BatchSplitError)
+async def batch_split_error_handler(_request, exc: BatchSplitError) -> JSONResponse:
+    """批量分载领域错误按业务状态码返回（容量/校验 422，冲突 409，不存在 404）。"""
+    return JSONResponse(status_code=exc.status_code, content={"detail": str(exc)})
 
 @app.get("/api/health")
 def health() -> dict[str, object]:
@@ -40,5 +49,7 @@ def overview() -> dict[str, object]:
 # 否则固定路径会被动态路径抢先匹配。
 app.include_router(feature_router)
 app.include_router(intake_router)
+# 批量分载专用路由含 /api/batch-split 等固定路径，必须先于 /api/{module} 动态路由注册。
+app.include_router(batch_split_router)
 for module in ROUTERS:
     app.include_router(module.router)

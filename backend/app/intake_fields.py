@@ -653,6 +653,34 @@ class UrgeInput(Intake):
     )
 
 
+class BatchSplitInput(Intake):
+    '仓库在批量分载中登记核查批次，按车辆容量生成分车装货清单并批量提交调度。'
+    field_1: str = Field(
+        alias='核查批次',
+        min_length=1,
+    )
+    field_2: str | None = Field(
+        alias='批量编号',
+        default=None,
+    )
+    field_3: str | None = Field(
+        alias='仓库',
+        default=None,
+    )
+    field_4: str | None = Field(
+        alias='负责人',
+        default=None,
+    )
+    field_5: str | None = Field(
+        alias='生效版本',
+        default=None,
+    )
+    field_6: str | None = Field(
+        alias='备注说明',
+        default=None,
+    )
+
+
 PAYLOADS = {
     'shipment': ShipmentInput,
     'carrier': CarrierInput,
@@ -672,4 +700,5 @@ PAYLOADS = {
     'return_goods': ReturnGoodsInput,
     'performance': PerformanceInput,
     'urge': UrgeInput,
+    'batch_split': BatchSplitInput,
 }

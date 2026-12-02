@@ -20,6 +20,14 @@ from app.services.contract_ship import ContractShipService
 from app.services.return_goods import ReturnGoodsService
 from app.services.performance import PerformanceService
 from app.services.urge import UrgeService
+from app.services.batch_split import (
+    BatchSplitService,
+    BatchBoxService,
+    BatchVehicleService,
+    BatchLineService,
+)
+
+_batch_split_service = BatchSplitService()
 
 SERVICES: dict[str, BaseModuleService] = {
     "shipment": ShipmentService(),
@@ -40,6 +48,17 @@ SERVICES: dict[str, BaseModuleService] = {
     "return_goods": ReturnGoodsService(),
     "performance": PerformanceService(),
     "urge": UrgeService(),
+    # 批量分载：主模块 + 箱件/车辆/清单子表
+    "batch_split": _batch_split_service,
+    "batch_box": BatchBoxService(),
+    "batch_vehicle": BatchVehicleService(),
+    "batch_line": BatchLineService(),
+    # 命名别名：同一套领域服务，兼容不同入口命名
+    "batch_load": _batch_split_service,
+    "batch_loading": _batch_split_service,
+    "split_load": _batch_split_service,
+    "split_loading": _batch_split_service,
+    "batch_split_load": _batch_split_service,
 }
 
 

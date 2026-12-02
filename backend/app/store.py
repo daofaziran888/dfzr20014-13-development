@@ -39,9 +39,12 @@ class Store:
                 yield
                 _db, _cache = _txn_ctx.get()
                 for name in list(_cache.keys()):
+                    # UPSERT：新业务模块（如批量分载的箱件/车辆/清单表）即使未预置
+                    # modules 行也能可靠落库；已有行则正常更新。
                     _db.execute(
-                        "UPDATE modules SET records=? WHERE name=?",
-                        (json.dumps(_cache[name], ensure_ascii=False), name),
+                        "INSERT INTO modules (name, records) VALUES (?, ?) "
+                        "ON CONFLICT(name) DO UPDATE SET records=excluded.records",
+                        (name, json.dumps(_cache[name], ensure_ascii=False)),
                     )
             finally:
                 _txn_ctx.reset(token)

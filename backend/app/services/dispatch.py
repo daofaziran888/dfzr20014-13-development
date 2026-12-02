@@ -13,7 +13,8 @@ class DispatchService(BaseModuleService):
     ENTITY = "调度单"
     OPERATION_TERM = "下发调度"
     ACTION_HOLD = None
-    LIST_FIELDS = ["承运商", "分配运单", "车辆编号", "发车时间", "登记编号", "负责人", "生效版本", "备注说明"]
+    LIST_FIELDS = ["承运商", "分配运单", "车辆编号", "发车时间", "箱号列表", "箱数",
+                  "核查批次", "批量分载编号", "清单编号", "登记编号", "负责人", "生效版本", "备注说明"]
     REQUIRED_FIELDS = ["承运商", "分配运单", "车辆编号", "发车时间"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
     ACTION_RULES = {"下发调度": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
@@ -34,6 +35,7 @@ class DispatchService(BaseModuleService):
         with store.edit("waybill"):
             wb_rows = store.rows("waybill")
             wb_id = max((int(r.get("id", 0)) for r in wb_rows), default=0) + 1
+            box_numbers = list(dispatch_entry.get("箱号列表") or [])
             waybill = {
                 "id": wb_id,
                 "调度单号": str(dispatch_entry.get("id", "")),
@@ -44,6 +46,13 @@ class DispatchService(BaseModuleService):
                 "负责人": dispatch_entry.get("负责人", ""),
                 "生效版本": "v1",
                 "备注说明": f"调度单{dispatch_entry.get('id')}自动生成",
+                # 批量分载：运单签发时冻结原箱件快照，后续改派/替代不回写本运单。
+                "箱号列表": box_numbers,
+                "箱号清单": "、".join(str(b) for b in box_numbers),
+                "箱数": dispatch_entry.get("箱数") or len(box_numbers),
+                "核查批次": dispatch_entry.get("核查批次"),
+                "批量分载编号": dispatch_entry.get("批量分载编号"),
+                "清单编号": dispatch_entry.get("清单编号"),
                 "status": "草稿",
                 "pending": True,
                 "abnormal": False,

@@ -376,4 +376,10 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
             "负责人": "张明", "生效版本": "v1", "备注说明": "钢材板已到达但尚未签收"
         },
     ],
+    # ── 批量分载（箱件级分车装车）领域表：数据由 BatchSplitService 写入 ──
+    "batch_split": [],
+    "batch_box": [],
+    "batch_vehicle": [],
+    "batch_line": [],
+    "batch_departure": [],
 }
